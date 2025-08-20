@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Go WASM • Pico</title>
+    <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@2/css/pico.min.css">
+    <script src="wasm_exec.js"></script>
+    <script>
+      async function initWasm() {
+        const go = new Go();
+        const wasmUrl = "main.wasm";
+        try {
+          if (WebAssembly.instantiateStreaming) {
+            const result = await WebAssembly.instantiateStreaming(fetch(wasmUrl), go.importObject);
+            go.run(result.instance);
+            return;
+          }
+        } catch (e) {
+          console.warn("instantiateStreaming failed, falling back to arrayBuffer:", e);
+        }
+        const resp = await fetch(wasmUrl);
+        const bytes = await resp.arrayBuffer();
+        const result = await WebAssembly.instantiate(bytes, go.importObject);
+        go.run(result.instance);
+      }
+      window.addEventListener("DOMContentLoaded", initWasm);
+    </script>
+  </head>
+  <body>
+    <header class="container">
+      <nav>
+        <ul>
+          <li><strong>Go WASM</strong></li>
+        </ul>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="https://go.dev/" target="_blank" rel="noreferrer">Go</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section>
+        <h1>Build delightful SPAs with Go + WebAssembly</h1>
+        <p class="secondary">This page is styled with Pico CSS and powered by Go running in your browser via WebAssembly.</p>
+        <div class="grid">
+          <article>
+            <h3>Zero-JS framework</h3>
+            <p>Manipulate the DOM using Go's <code>syscall/js</code>. Keep your stack simple and strongly typed.</p>
+          </article>
+          <article>
+            <h3>Fast and portable</h3>
+            <p>Ship a single <code>.wasm</code> binary and run your logic across modern browsers.</p>
+          </article>
+          <article>
+            <h3>Beautiful by default</h3>
+            <p>Pico CSS provides elegant, semantic styles with minimal markup.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Interactive demo</h2>
+        <p>Content below is rendered by Go into the <code>#app</code> container.</p>
+        <div id="app" class="contrast" style="padding:1rem; border-radius: var(--pico-border-radius);">
+          <!-- Go will render here -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="container">
+      <small>Made with Go • WASM • Pico CSS</small>
+    </footer>
+  </body>
+</html>
